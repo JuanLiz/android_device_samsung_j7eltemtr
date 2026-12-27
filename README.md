@@ -94,7 +94,6 @@ revision and applies the patches with `git am`.
 | Project | What |
 | :-- | :-- |
 | `art` | accept `memfd_create` on 3.10 kernels that backport it (the JIT needs it in `system_server`) |
-| `packages/modules/Bluetooth` | finish a pending local encryption procedure on the encryption change event (outgoing A2DP/HFP after pairing) |
 | `frameworks/av`, `frameworks/base`, `system/core`, `vendor/lineage` | camera HAL1 support, from html6405's and LineageOS 21 trees (`libcameraservice` at its Android 12 state, legacy `camera2` path, `system/camera.h` extensions, Soong config) |
 | `hardware/samsung` | `libsecril-client` as a vendor module (the audio HAL loads it from `/vendor`) |
 | `hardware/lineage/interfaces` | legacy Wi-Fi HAL from LineageOS 21 built with `Android.mk`, `media_plugin_headers` for the legacy camera HAL |
