@@ -55,6 +55,7 @@ device/samsung/j7eltemtr/patches/apply.sh
 breakfast j7eltemtr
 ./device/samsung/j7eltemtr/extract-files.sh /path/to/stock/system
 ./device/samsung/universal7580-common/extract-files.sh /path/to/stock/system
+# complete the vendor trees as described in "Proprietary files" before building
 brunch j7eltemtr
 ```
 
@@ -80,6 +81,26 @@ brunch j7eltemtr
     [TheMuppets' `universal7580-common` tree](https://github.com/TheMuppets/proprietary_vendor_samsung/tree/lineage-18.1/universal7580-common/proprietary)
     (aptX encoder from the Pixel, and a protobuf library built for the Exynos 7580 gpsd).
     Copy them into `vendor/samsung/universal7580-common/proprietary/lib/`.
+
+  - **`lib/libexynosdisplay.so` and `lib/hw/hwcomposer.exynos5.so`** are the HWC1 compositor that
+    LineageOS 18.1 builds from source; that source does not compile against Android 13, so the
+    built copies are used. Take them from `/system/lib/` and `/system/lib/hw/` of the
+    [18.1 release](https://github.com/JuanLiz/android_device_samsung_j7eltemtr/releases) of this
+    device and copy them into the same paths under
+    `vendor/samsung/universal7580-common/proprietary/`.
+
+  The common extractor stops with a `patchelf` error on `libexynosdisplay.so`, because that file is
+  not in the stock firmware. Once the files above are in place, finish its work by hand from the top
+  of the tree:
+
+  ```
+  P=$(ls prebuilts/extract-tools/linux-x86/bin/patchelf* | head -1)
+  V=vendor/samsung/universal7580-common/proprietary
+  $P --replace-needed libutils.so libutils-v32.so $V/lib/libexynosdisplay.so
+  $P --replace-needed libutils.so libutils-v32.so $V/lib/hw/hwcomposer.exynos5.so
+  sed -i "s/SSLv3_client_method/SSLv23_method\x00\x00\x00\x00\x00\x00/" $V/vendor/bin/gpsd
+  ./device/samsung/universal7580-common/setup-makefiles.sh
+  ```
 
   The vendor trees are not published; build them locally as described above.
 
